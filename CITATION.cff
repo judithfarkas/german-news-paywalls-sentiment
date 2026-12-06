@@ -1,10 +1,27 @@
 cff-version: 1.2.0
-message: "Please cite the joint master's thesis by Anna Dustdar and Judith Farkas (2024), included in thesis/master-thesis.pdf."
+message: "If you use this code or data, please cite the thesis."
 type: software
-title: "What's behind the wall? Research code"
+title: "What's behind the wall? Research code and data"
 version: 0.1.0
+license: MIT
+repository-code: "https://github.com/judithfarkas/german-news-paywalls-sentiment"
 authors:
   - family-names: Dustdar
     given-names: Anna
   - family-names: Farkas
     given-names: Judith
+preferred-citation:
+  type: thesis
+  thesis-type: "Master's thesis"
+  title: "What's behind the wall? A content and sentiment analysis of soft paywall versus freely available articles in four major German media sources"
+  authors:
+    - family-names: Dustdar
+      given-names: Anna
+    - family-names: Farkas
+      given-names: Judith
+  institution:
+    name: University of Cologne
+  department: Department of Media Economics
+  year: 2024
+  month: 2
+  url: "https://github.com/judithfarkas/german-news-paywalls-sentiment/blob/main/thesis/master-thesis.pdf"
