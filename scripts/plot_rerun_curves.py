@@ -123,7 +123,8 @@ def plot_curves(experiments, output):
     style = {"font.family": "serif", "font.size": 9, "axes.labelsize": 9,
              "axes.titlesize": 9, "axes.linewidth": .65,
              "xtick.labelsize": 8, "ytick.labelsize": 8, "legend.fontsize": 8,
-             "svg.fonttype": "none", "figure.facecolor": "white", "axes.facecolor": "white"}
+             "svg.fonttype": "none", "svg.hashsalt": "news-thesis",
+             "figure.facecolor": "white", "axes.facecolor": "white"}
     description = "Measured BERT rerun checkpoints. Source SHA-256: " + "; ".join(
         folder + "=" + runs[folder]["source_sha256"] for folder, _, _ in TASKS)
     maximum_loss = max(value for run in runs.values()
@@ -162,7 +163,7 @@ def plot_curves(experiments, output):
                 axis.tick_params(direction="out", width=.65, length=3)
             axes[0].set_ylabel(ylabel)
             figure.savefig(output / (stem + ".png"), dpi=400, metadata={"Description": description})
-            figure.savefig(output / (stem + ".svg"), metadata={"Description": description})
+            figure.savefig(output / (stem + ".svg"), metadata={"Description": description, "Date": None})
             plt.close(figure)
     return [output / (stem + ".png") for stem in ["bert_rerun_loss", "bert_rerun_validation_f1"]]
 

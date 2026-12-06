@@ -92,7 +92,8 @@ def plot():
     losses = [float(row[LOSS_COLUMN]) for row in rows]
     style = {"font.family": "serif", "font.size": 10, "axes.labelsize": 10,
              "axes.linewidth": .7, "xtick.labelsize": 9, "ytick.labelsize": 9,
-             "svg.fonttype": "none", "figure.facecolor": "white", "axes.facecolor": "white"}
+             "svg.fonttype": "none", "svg.hashsalt": "news-thesis",
+             "figure.facecolor": "white", "axes.facecolor": "white"}
     with plt.rc_context(style):
         figure, axis = plt.subplots(figsize=(4.2, 2.9), layout="constrained")
         axis.plot(epochs, losses, color="black", linewidth=1.1, marker="o",
@@ -106,7 +107,7 @@ def plot():
         destination = ROOT / "figures"
         destination.mkdir(exist_ok=True)
         figure.savefig(destination / "bert_headline_training_loss.png", dpi=400)
-        figure.savefig(destination / "bert_headline_training_loss.svg")
+        figure.savefig(destination / "bert_headline_training_loss.svg", metadata={"Date": None})
         plt.close(figure)
     print(destination / "bert_headline_training_loss.png")
 
