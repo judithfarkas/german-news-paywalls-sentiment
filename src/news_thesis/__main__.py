@@ -1,0 +1,129 @@
+"""Command-line workflows; run each subcommand with --help for its inputs."""
+
+import argparse
+from datetime import date
+import json
+from pathlib import Path
+
+
+def _write_json(value, path):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    analyze = commands.add_parser("analyze", help="Build aggregate tables from a private classified article CSV")
+    analyze.add_argument("--input", type=Path, required=True)
+    analyze.add_argument("--output", type=Path, default=Path("data/aggregated"))
+    figures = commands.add_parser("figures", help="Recreate figures from the included text-free aggregate tables")
+    figures.add_argument("--data", type=Path, default=Path("data/aggregated"))
+    figures.add_argument("--output", type=Path, default=Path("figures"))
+    clean = commands.add_parser("clean", help="Merge and clean selected raw publisher CSV files")
+    clean.add_argument("--input", type=Path, nargs="+", required=True)
+    clean.add_argument("--output", type=Path, required=True)
+    clean.add_argument("--outlet", choices=["Bild", "SZ", "Spiegel", "Welt"])
+    evaluate = commands.add_parser("evaluate", help="Recalculate sentiment metrics from counts or saved CSV predictions")
+    sources = evaluate.add_mutually_exclusive_group()
+    sources.add_argument("--counts", type=Path, default=None)
+    sources.add_argument("--input", type=Path)
+    evaluate.add_argument("--reference-column")
+    evaluate.add_argument("--prediction-column")
+    evaluate.add_argument("--reference-encoding", choices=["polarity", "bert"], default="polarity")
+    evaluate.add_argument("--prediction-encoding", choices=["polarity", "bert"], default="polarity")
+    evaluate.add_argument("--output", type=Path, default=Path("results/evaluation.json"))
+    regression = commands.add_parser("regress", help="Fit one historical regression specification to private article data")
+    regression.add_argument("--input", type=Path, required=True)
+    regression.add_argument("--output", type=Path, default=Path("results/regression.csv"))
+    regression.add_argument("--task", choices=["Headline", "Abstract"], default="Headline")
+    regression.add_argument("--family", choices=["length", "sentiment", "nonneutral"], default="nonneutral")
+    regression.add_argument("--outlet", choices=["Bild", "SZ", "Spiegel", "Welt"])
+    regression.add_argument("--controls", action="store_true", help="Include year and aggregated section controls")
+    regression.add_argument("--include-agency", action="store_true", help="Exclude unknown agency flags and control for sourcing")
+    for name in ["parse-archive", "parse-article"]:
+        command = commands.add_parser(name, help="Parse saved HTML with the historical publisher selectors")
+        command.add_argument("--html", type=Path, required=True)
+        command.add_argument("--outlet", choices=["Bild", "SZ", "Spiegel", "Welt"], required=True)
+        command.add_argument("--output", type=Path, required=True)
+        if name == "parse-archive":
+            command.add_argument("--date", type=date.fromisoformat, required=True, help="Archive day in YYYY-MM-DD")
+            command.add_argument("--section")
+    training = commands.add_parser("training-data", help="Prepare local GPT fine-tuning JSONL; does not upload or train")
+    training.add_argument("--input", type=Path, required=True)
+    training.add_argument("--output", type=Path, required=True)
+    training.add_argument("--text-column", required=True)
+    training.add_argument("--label-column", required=True)
+    classify = commands.add_parser("classify", help="Call your own accessible GPT model; requires OPENAI_API_KEY and may incur costs")
+    classify.add_argument("--input", type=Path, required=True)
+    classify.add_argument("--output", type=Path, required=True)
+    classify.add_argument("--text-column", required=True)
+    classify.add_argument("--model", required=True)
+    args = parser.parse_args()
+    if args.command == "analyze":
+        from .dataset import export_analysis
+        result = export_analysis(args.input, args.output)
+        print("Aggregated {:,} articles into {}".format(result["sample_articles"], args.output))
+    elif args.command == "figures":
+        from .plots import build_figures
+        build_figures(args.data, args.output)
+        print("Wrote six figures and model_metrics.csv to " + str(args.output))
+    elif args.command == "clean":
+        from .cleaning import clean_articles, combine_csvs
+        if args.output.resolve() in {p.resolve() for p in args.input}:
+            parser.error("Use a separate output; inputs must not be overwritten.")
+        result = clean_articles(combine_csvs(args.input), outlet=args.outlet)
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        result.to_csv(args.output, index=False)
+        print("Wrote {:,} cleaned articles to {}".format(len(result), args.output))
+    elif args.command == "evaluate":
+        from .evaluation import evaluate_counts, evaluate_csv
+        if args.input:
+            if not args.reference_column or not args.prediction_column:
+                parser.error("CSV evaluation requires --reference-column and --prediction-column.")
+            if args.input.resolve() == args.output.resolve():
+                parser.error("Evaluation output must not overwrite its input.")
+            result = evaluate_csv(args.input, args.reference_column, args.prediction_column,
+                                  args.reference_encoding, args.prediction_encoding)
+        else:
+            source = args.counts or Path("data/aggregated/model_validation.json")
+            if source.resolve() == args.output.resolve():
+                parser.error("Evaluation output must not overwrite its input.")
+            result = evaluate_counts(source)
+        _write_json(result, args.output)
+    elif args.command == "regress":
+        from .dataset import read_articles
+        from .regression import fit_model, coefficient_table
+        if args.input.resolve() == args.output.resolve():
+            parser.error("Regression output must not overwrite its input.")
+        frame = read_articles(args.input, require_sentiment=args.family != "length")
+        result = fit_model(frame, task=args.task, family=args.family, controls=args.controls,
+                           include_agency=args.include_agency, outlet=args.outlet)
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        coefficient_table(result).to_csv(args.output, index=False)
+        _write_json(result.study_metadata, args.output.with_suffix(".metadata.json"))
+    elif args.command in {"parse-archive", "parse-article"}:
+        from .collection import parse_archive, parse_article
+        if args.html.resolve() == args.output.resolve():
+            parser.error("Parser output must not overwrite its HTML input.")
+        html = args.html.read_text(encoding="utf-8")
+        result = (parse_archive(html, args.outlet, args.date, section=args.section)
+                  if args.command == "parse-archive" else parse_article(html, args.outlet))
+        _write_json(result, args.output)
+    elif args.command == "training-data":
+        import pandas as pd
+        from .sentiment import write_training_jsonl
+        if args.input.resolve() == args.output.resolve():
+            parser.error("Training output must not overwrite its input.")
+        count = write_training_jsonl(pd.read_csv(args.input), args.output, args.text_column, args.label_column)
+        print("Prepared {} local examples; no data uploaded.".format(count))
+    elif args.command == "classify":
+        from openai import OpenAI
+        from .sentiment import classify_csv, make_openai_predictor
+        predictor = make_openai_predictor(OpenAI(), args.model)
+        classify_csv(args.input, args.output, args.text_column, predictor, run_id=args.model)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite the joint master's thesis by Anna Dustdar and Judith Farkas (2024), included in thesis/master-thesis.pdf."
+type: software
+title: "What's behind the wall? Research code"
+version: 0.1.0
+authors:
+  - family-names: Dustdar
+    given-names: Anna
+  - family-names: Farkas
+    given-names: Judith

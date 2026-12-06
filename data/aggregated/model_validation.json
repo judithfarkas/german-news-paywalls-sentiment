@@ -1,0 +1,230 @@
+{
+  "label_order": [
+    "Negative",
+    "Neutral",
+    "Positive"
+  ],
+  "caveat": "Historical 2023–2024 thesis evaluation by Anna Dustdar and Judith Farkas. Rows represent human reference labels and columns represent predicted labels. Each task uses 447 test texts. The same task-specific evaluation samples were reused across exploratory model and prompt configurations; these comparisons are not an independent blind benchmark or a claim about current state of the art. These are selected representative saved runs, not every configuration and not necessarily the highest-scoring run under every metric. GerVADER predictions use the saved no-preprocessing outputs; German BERT uses headline model 4 and abstract model 2. The neutral majority baseline is derived from the reference-class support in the prompted GPT-3.5 experiment 4 artifacts. Only aggregate counts are released; no article text, credentials, model weights, or copied third-party source code are included. The original study is a joint work; attribution is to both coauthors.",
+  "runs": [
+    {
+      "task": "Headline",
+      "model": "GerVADER (lexicon)",
+      "confusion": [
+        [
+          68,
+          62,
+          18
+        ],
+        [
+          93,
+          119,
+          74
+        ],
+        [
+          1,
+          3,
+          9
+        ]
+      ],
+      "source": "Sentiment_Analysis /GerVADER/Results_NoPreprocessing/Headline_gerVAD.csv"
+    },
+    {
+      "task": "Abstract",
+      "model": "GerVADER (lexicon)",
+      "confusion": [
+        [
+          78,
+          17,
+          58
+        ],
+        [
+          106,
+          30,
+          135
+        ],
+        [
+          4,
+          1,
+          18
+        ]
+      ],
+      "source": "Sentiment_Analysis /GerVADER/Results_NoPreprocessing/Abstract_gerVAD.csv"
+    },
+    {
+      "task": "Headline",
+      "model": "German BERT",
+      "confusion": [
+        [
+          83,
+          65,
+          0
+        ],
+        [
+          25,
+          261,
+          0
+        ],
+        [
+          3,
+          8,
+          2
+        ]
+      ],
+      "source": "Sentiment_Analysis /German-language Bert/German-language BERT models results/headline_model4_results.csv"
+    },
+    {
+      "task": "Abstract",
+      "model": "German BERT",
+      "confusion": [
+        [
+          95,
+          54,
+          4
+        ],
+        [
+          50,
+          213,
+          8
+        ],
+        [
+          4,
+          7,
+          12
+        ]
+      ],
+      "source": "Sentiment_Analysis /German-language Bert/German-language BERT models results/abstract_model2_results.csv"
+    },
+    {
+      "task": "Headline",
+      "model": "GPT-3.5 (prompted)",
+      "confusion": [
+        [
+          114,
+          34,
+          0
+        ],
+        [
+          65,
+          186,
+          35
+        ],
+        [
+          0,
+          3,
+          10
+        ]
+      ],
+      "source": "Sentiment_Analysis /ChatGpt/Experiments /gpt3.5_headlines_exp4.csv"
+    },
+    {
+      "task": "Abstract",
+      "model": "GPT-3.5 (prompted)",
+      "confusion": [
+        [
+          93,
+          59,
+          1
+        ],
+        [
+          39,
+          202,
+          30
+        ],
+        [
+          0,
+          7,
+          16
+        ]
+      ],
+      "source": "Sentiment_Analysis /ChatGpt/Experiments /gpt3.5_abstracts_exp4.csv"
+    },
+    {
+      "task": "Headline",
+      "model": "GPT-3.5 (fine-tuned)",
+      "confusion": [
+        [
+          97,
+          51,
+          0
+        ],
+        [
+          15,
+          269,
+          2
+        ],
+        [
+          0,
+          7,
+          6
+        ]
+      ],
+      "source": "Sentiment_Analysis /ChatGpt/Experiments /gpt3.5_headline_fine-tuned.csv"
+    },
+    {
+      "task": "Abstract",
+      "model": "GPT-3.5 (fine-tuned)",
+      "confusion": [
+        [
+          115,
+          38,
+          0
+        ],
+        [
+          20,
+          247,
+          4
+        ],
+        [
+          0,
+          9,
+          14
+        ]
+      ],
+      "source": "Sentiment_Analysis /ChatGpt/Experiments /gpt3.5_abstracts_fine-tuned.csv"
+    },
+    {
+      "task": "Headline",
+      "model": "Majority baseline (neutral)",
+      "confusion": [
+        [
+          0,
+          148,
+          0
+        ],
+        [
+          0,
+          286,
+          0
+        ],
+        [
+          0,
+          13,
+          0
+        ]
+      ],
+      "source": "Sentiment_Analysis /ChatGpt/Experiments /gpt3.5_headlines_exp4.csv"
+    },
+    {
+      "task": "Abstract",
+      "model": "Majority baseline (neutral)",
+      "confusion": [
+        [
+          0,
+          153,
+          0
+        ],
+        [
+          0,
+          271,
+          0
+        ],
+        [
+          0,
+          23,
+          0
+        ]
+      ],
+      "source": "Sentiment_Analysis /ChatGpt/Experiments /gpt3.5_abstracts_exp4.csv"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+plus,n,median_words,q25_words,q75_words,agency_known,agency_articles,headline_negative,headline_neutral,headline_positive,abstract_negative,abstract_neutral,abstract_positive
+0,85561,303.0,189.0,513.0,51506,25710,18377,65879,1305,24424,56928,4209
+1,16600,855.0,494.0,1191.0,11483,68,6593,9742,265,7548,8266,786

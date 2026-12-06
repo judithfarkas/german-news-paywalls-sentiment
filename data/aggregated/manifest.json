@@ -1,0 +1,22 @@
+{
+  "source_file": "sentiment_final_all.csv",
+  "source_sha256": "173bd6a5a1d191bc38d2296f8291682c6fefe1b6b4b28b10e33ba398dbe115c1",
+  "sample_articles": 102161,
+  "original_study_articles": 661450,
+  "date_start": "2019-01-01",
+  "date_end": "2022-12-31",
+  "plus_articles": 16600,
+  "unique_article_links": 102161,
+  "zero_body_word_counts": 7,
+  "maximum_body_word_count": 51763,
+  "missing_agency_by_outlet": {
+    "Bild": 39172,
+    "SZ": 0,
+    "Spiegel": 0,
+    "Welt": 0
+  },
+  "sample_note": "Historical constructed sentiment sample; SZ agency articles were downsampled. Not representative of the full study.",
+  "access_note": "Plus=1 denotes the publisher marker. Standard (Plus=0) may include metered access.",
+  "sentiment_note": "Historical machine labels. Non-neutral means negative or positive, not emotional intensity.",
+  "export_note": "Group statistics only; no article text, links, or exact publication timestamps."
+}
