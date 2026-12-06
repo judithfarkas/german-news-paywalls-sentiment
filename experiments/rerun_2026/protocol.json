@@ -1,0 +1,143 @@
+{
+  "purpose": "2026 reproducibility rerun; not a new independent blind benchmark.",
+  "model_card": "https://huggingface.co/google-bert/bert-base-german-cased",
+  "config": {
+    "model_name": "google-bert/bert-base-german-cased",
+    "epochs": 3,
+    "batch_size": 8,
+    "learning_rate": 4e-05,
+    "max_length": 512,
+    "seed": 42,
+    "device": "mps",
+    "local_files_only": true,
+    "revision": "0b061b4f7ce140d10dce6b6bd8a77da8ec80931b",
+    "dynamic_padding": true,
+    "evaluate_training": true,
+    "log_initial_metrics": true
+  },
+  "optimizer": {
+    "name": "AdamW",
+    "weight_decay": 0.01,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08
+  },
+  "lr_schedule": "Constant learning rate; historical baseline, not the five-epoch scheduled experiment.",
+  "selection": "Three epochs fixed before training. Final epoch retained regardless of validation results.",
+  "replicates": "One seed per task. No cross-seed uncertainty estimates or confidence bands.",
+  "curves": "Epochs 0 through 3; training and validation cross-entropy evaluated in eval mode at identical checkpoints.",
+  "test_policy": "Historical 447-article test set evaluated once per task after fixed training. It was reused during the thesis and is not pristine.",
+  "split_manifest": {
+    "method": "Original fixed random 80/20 split of the training articles; same row indices for both tasks.",
+    "random_state": 42,
+    "stratified": false,
+    "validation_reference_verified": true,
+    "pairing_verified": "Both texts and labels matched through unique article links in the original joint consensus CSV.",
+    "test_preserved_byte_for_byte": true,
+    "training_row_indices_sha256": "f15e1033bb8a365693305f68353c94cc90b6b96399a228d5eecf83fbe6334dc1",
+    "validation_row_indices_sha256": "510d587397473715a32283589c832990ab6f16be3f9caa6b78e642ed1b865663",
+    "sources": {
+      "headlines_train.csv": {
+        "sha256": "30a2c5a33331e739116566a7d04f9ace9069ab4823f0118406a980e06cfb8ef0",
+        "n": 1338
+      },
+      "headlines_test.csv": {
+        "sha256": "fa9bc9128f9ea1e86963a6709af91bb2265affe1475f876caed0c00ea3ae3cde",
+        "n": 447
+      },
+      "abstracts_train.csv": {
+        "sha256": "03c9f0e31dfcb31e7fc079d46be61f08adc4872f8738b82cae7e1467053b40e4",
+        "n": 1338
+      },
+      "abstracts_test.csv": {
+        "sha256": "6701661e8a03eeb1e741aaa33f4a5fac774271180be4b7d114d06e5288d3da2d",
+        "n": 447
+      },
+      "final_sentiment_testset.csv": {
+        "sha256": "68488ac13dacd8fb243b7e4c4843fbe6346290ee7b42fe6d997b390a7661cdf6",
+        "n": 1785
+      },
+      "headlines_val.csv": {
+        "sha256": "b4f744a30e61cd400900bba74401061079a5bdc4d7dfcc9e7eae535efe42dd69",
+        "n": 268
+      }
+    },
+    "outputs": {
+      "headlines_train.csv": {
+        "sha256": "41cd0c595d4d0bc8d7c0bf09245c2ae733b868efebb947c23458251a48350524",
+        "n": 1070,
+        "class_support_polarity": {
+          "-1": 348,
+          "0": 687,
+          "1": 35
+        }
+      },
+      "headlines_val.csv": {
+        "sha256": "b4f744a30e61cd400900bba74401061079a5bdc4d7dfcc9e7eae535efe42dd69",
+        "n": 268,
+        "class_support_polarity": {
+          "-1": 95,
+          "0": 166,
+          "1": 7
+        }
+      },
+      "headlines_test.csv": {
+        "sha256": "fa9bc9128f9ea1e86963a6709af91bb2265affe1475f876caed0c00ea3ae3cde",
+        "n": 447,
+        "class_support_polarity": {
+          "-1": 148,
+          "0": 286,
+          "1": 13
+        }
+      },
+      "abstracts_train.csv": {
+        "sha256": "036e2537434f146574ff792ddaf6b079d87740d383f0f3a438535184355281b5",
+        "n": 1070,
+        "class_support_polarity": {
+          "-1": 357,
+          "0": 652,
+          "1": 61
+        }
+      },
+      "abstracts_val.csv": {
+        "sha256": "f8d768fdb60b1f487247112904e8d316d85b02f3dfff68769ac9028f23e62862",
+        "n": 268,
+        "class_support_polarity": {
+          "-1": 97,
+          "0": 157,
+          "1": 14
+        }
+      },
+      "abstracts_test.csv": {
+        "sha256": "6701661e8a03eeb1e741aaa33f4a5fac774271180be4b7d114d06e5288d3da2d",
+        "n": 447,
+        "class_support_polarity": {
+          "-1": 153,
+          "0": 271,
+          "1": 23
+        }
+      }
+    },
+    "exact_stripped_text_overlap": {
+      "headlines": {
+        "train__val": 0,
+        "train__test": 0,
+        "val__test": 0
+      },
+      "abstracts": {
+        "train__val": 0,
+        "train__test": 0,
+        "val__test": 0
+      }
+    },
+    "limitation": "These historical test sets were reused in the thesis development. This rerun does not create a new independent blind benchmark or establish semantic deduplication."
+  },
+  "runtime_note": "Python 3.11/PyTorch 2.8.0 on Apple MPS differs from the thesis-era runtime. This is a documented rerun, not an exact reconstruction of historical scores.",
+  "implementation_changes": "Dynamic within-batch padding preserves untruncated tokens up to 512 and records the setting. Seeding and split integrity checks are refactoring safeguards.",
+  "training_source_sha256": "263aa6bcc5f2b34af06cd1440f4329ec5e947446b8ee82b3b999e04b8cbf8127",
+  "splitting_source_sha256": "cb3f5faf17eda0ddc4d19077f59a59e024eff8dd5ed66bc4b16b18aeac4500b1",
+  "environment_lock_sha256": "e6a1e2c5ac649dc1fc9fde56421b26e3e44c6214c89342b0447dca7135c3a9bf",
+  "pretrained_weights_sha256": "a89b4ca42f0a785b35a7c9da3044fdee3225424afb76a12c3c124de51a359c97"
+}

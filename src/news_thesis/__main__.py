@@ -67,6 +67,16 @@ def main():
     bert.add_argument("--seed", type=int, default=42)
     bert.add_argument("--device", default="auto")
     bert.add_argument("--allow-download", action="store_true", help="Allow fetching an uncached pretrained model and tokenizer")
+    bert.add_argument("--revision", default="main", help="Pin a model checkpoint commit for reproducibility")
+    bert.add_argument("--cache-dir", type=Path)
+    bert.add_argument("--dynamic-padding", action="store_true")
+    bert.add_argument("--evaluate-training", action="store_true", help="Record training metrics in eval mode at each epoch checkpoint")
+    bert.add_argument("--initial-metrics", action="store_true", help="Record epoch-0 training/validation metrics")
+    split = commands.add_parser("prepare-splits", help="Reconstruct disjoint paired training/validation/test files locally")
+    split.add_argument("--source", type=Path, required=True)
+    split.add_argument("--output", type=Path, default=Path("data/private/rerun"))
+    split.add_argument("--validation-reference", type=Path)
+    split.add_argument("--pairing-reference", type=Path)
     classify = commands.add_parser("classify", help="Call your own accessible GPT model; requires OPENAI_API_KEY and may incur costs")
     classify.add_argument("--input", type=Path, required=True)
     classify.add_argument("--output", type=Path, required=True)
@@ -131,9 +141,15 @@ def main():
         config = TrainingConfig(model_name=args.model, epochs=args.epochs, batch_size=args.batch_size,
                                 learning_rate=args.learning_rate, max_length=args.max_length,
                                 seed=args.seed, device=args.device,
-                                local_files_only=not args.allow_download)
+                                local_files_only=not args.allow_download, revision=args.revision,
+                                dynamic_padding=args.dynamic_padding, evaluate_training=args.evaluate_training,
+                                log_initial_metrics=args.initial_metrics)
         train_bert(args.train, args.output, args.text_column, args.label_column,
-                   validation_csv=args.validation, test_csv=args.test, config=config)
+                   validation_csv=args.validation, test_csv=args.test, config=config,
+                   cache_dir=str(args.cache_dir) if args.cache_dir else None)
+    elif args.command == "prepare-splits":
+        from .splitting import prepare_splits
+        prepare_splits(args.source, args.output, args.validation_reference, pairing_reference=args.pairing_reference)
     elif args.command == "classify":
         from openai import OpenAI
         from .sentiment import classify_csv, make_openai_predictor

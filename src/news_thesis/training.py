@@ -17,6 +17,7 @@ from importlib import metadata
 import json
 from pathlib import Path
 import random
+import time
 
 import numpy as np
 import pandas as pd
@@ -34,6 +35,10 @@ class TrainingConfig:
     seed: int = 42
     device: str = "auto"
     local_files_only: bool = True
+    revision: str = "main"
+    dynamic_padding: bool = False
+    evaluate_training: bool = False
+    log_initial_metrics: bool = False
 
     def validate(self):
         for name in ["epochs", "batch_size", "max_length"]:
@@ -85,6 +90,16 @@ def load_splits(train_csv, text_column, label_column, validation_csv=None, test_
 
 
 def _loader(texts, labels, tokenizer, config, torch, *, shuffle=False):
+    if config.dynamic_padding:
+        encoded = tokenizer(texts, padding=False, truncation=True, max_length=config.max_length)
+        records = [{"input_ids": ids, "attention_mask": mask, "label": label}
+                   for ids, mask, label in zip(encoded["input_ids"], encoded["attention_mask"], labels)]
+        def collate(batch):
+            padded = tokenizer.pad([{k: v for k, v in row.items() if k != "label"} for row in batch],
+                                   padding=True, return_tensors="pt")
+            return padded["input_ids"], padded["attention_mask"], torch.tensor([r["label"] for r in batch], dtype=torch.long)
+        return torch.utils.data.DataLoader(records, batch_size=config.batch_size, shuffle=shuffle,
+            generator=torch.Generator().manual_seed(config.seed), collate_fn=collate)
     encoded = tokenizer(texts, padding=True, truncation=True, max_length=config.max_length,
                         return_tensors="pt")
     dataset = torch.utils.data.TensorDataset(encoded["input_ids"], encoded["attention_mask"],
@@ -97,17 +112,21 @@ def _loader(texts, labels, tokenizer, config, torch, *, shuffle=False):
 def _evaluate(model, loader, device, torch):
     model.eval()
     reference, predicted = [], []
+    loss_sum = 0.0
     with torch.no_grad():
         for ids, mask, labels in loader:
             logits = model(ids.to(device), attention_mask=mask.to(device)).logits
+            loss_sum += float(torch.nn.functional.cross_entropy(logits, labels.to(device), reduction="sum").item())
             reference.extend(labels.tolist())
             predicted.extend(logits.argmax(dim=1).cpu().tolist())
     counts = confusion_from_labels(reference, predicted, reference_encoding="bert", prediction_encoding="bert")
-    return classification_metrics(counts)
+    metrics = classification_metrics(counts)
+    metrics["loss"] = loss_sum / len(reference)
+    return metrics
 
 
 def train_bert(train_csv, output, text_column, label_column, *, validation_csv=None,
-               test_csv=None, config=None, model=None, tokenizer=None):
+               test_csv=None, config=None, model=None, tokenizer=None, cache_dir=None):
     """Train and save a model/tokenizer plus text-free configuration and metrics.
 
     Pass both model and tokenizer only for local testing or preloaded models.
@@ -117,6 +136,9 @@ def train_bert(train_csv, output, text_column, label_column, *, validation_csv=N
     config = config or TrainingConfig()
     config.validate()
     paths, splits = load_splits(train_csv, text_column, label_column, validation_csv, test_csv)
+    split_metadata = {name: {"file": path.name, "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "n": len(splits[name][0]), "class_support": [splits[name][1].count(i) for i in range(3)]}
+        for name, path in paths.items()}
     output = Path(output)
     if output.exists() and (not output.is_dir() or any(output.iterdir())):
         raise FileExistsError("Use a new or empty experiment output directory.")
@@ -135,21 +157,48 @@ def train_bert(train_csv, output, text_column, label_column, *, validation_csv=N
         device = "cuda" if torch.cuda.is_available() else "cpu"
     if model is None:
         from transformers import BertForSequenceClassification, BertTokenizer
-        tokenizer = BertTokenizer.from_pretrained(config.model_name, local_files_only=config.local_files_only)
+        tokenizer = BertTokenizer.from_pretrained(config.model_name, local_files_only=config.local_files_only,
+            revision=config.revision, cache_dir=cache_dir, use_auth_token=False)
         model = BertForSequenceClassification.from_pretrained(
             config.model_name, num_labels=3, local_files_only=config.local_files_only,
+            revision=config.revision, cache_dir=cache_dir, use_auth_token=False, use_safetensors=True,
             id2label={0: "Negative", 1: "Neutral", 2: "Positive"},
             label2id={"Negative": 0, "Neutral": 1, "Positive": 2})
     model.to(device)
     loaders = {name: _loader(*values, tokenizer, config, torch, shuffle=name == "train")
                for name, values in splits.items()}
+    train_evaluation_loader = _loader(*splits["train"], tokenizer, config, torch) if config.evaluate_training else None
     optimizer = torch.optim.AdamW(model.parameters(), lr=config.learning_rate)
     loss_function = torch.nn.CrossEntropyLoss()
     history = []
+    output.mkdir(parents=True, exist_ok=True)
+    started = time.monotonic()
+    experiment = {"status": "running", "config": asdict(config), "resolved_device": device,
+        "injected_components": components_supplied, "model_class": type(model).__name__,
+        "tokenizer_class": type(tokenizer).__name__, "text_column": text_column,
+        "label_column": label_column, "label_encoding": {"-1": 0, "0": 1, "1": 2},
+        "history": history, "splits": split_metadata,
+        "protocol": "Fixed final-epoch checkpoint; validation is diagnostic only; test evaluated once after all epochs.",
+        "loss_definition": "Example-weighted cross-entropy. train_evaluation and validation use eval mode at the same checkpoint; training_loss is the online optimization average.",
+        "determinism_note": "Python, NumPy, and Torch seeds fixed. Device kernels may not be bitwise deterministic across hardware or versions."}
+    def persist():
+        experiment["elapsed_seconds"] = time.monotonic() - started
+        temporary = output / "experiment.json.tmp"
+        temporary.write_text(json.dumps(experiment, indent=2) + "\n", encoding="utf-8")
+        temporary.replace(output / "experiment.json")
+    if config.log_initial_metrics:
+        record = {"epoch": 0}
+        if train_evaluation_loader is not None:
+            record["train_evaluation"] = _evaluate(model, train_evaluation_loader, device, torch)
+        if "validation" in loaders:
+            record["validation"] = _evaluate(model, loaders["validation"], device, torch)
+        history.append(record)
+        persist()
+        print(json.dumps({"epoch": 0, "validation": record.get("validation", {}).get("macro_f1")}), flush=True)
     for epoch in range(config.epochs):
         model.train()
         loss_sum, seen = 0.0, 0
-        for ids, mask, labels in loaders["train"]:
+        for step, (ids, mask, labels) in enumerate(loaders["train"], 1):
             optimizer.zero_grad()
             logits = model(ids.to(device), attention_mask=mask.to(device)).logits
             loss = loss_function(logits, labels.to(device))
@@ -157,20 +206,19 @@ def train_bert(train_csv, output, text_column, label_column, *, validation_csv=N
             optimizer.step()
             loss_sum += float(loss.item()) * len(labels)
             seen += len(labels)
+            if step % 25 == 0:
+                print(json.dumps({"epoch": epoch + 1, "step": step, "steps": len(loaders["train"]),
+                    "online_loss": loss_sum / seen, "elapsed_seconds": round(time.monotonic() - started, 1)}), flush=True)
         record = {"epoch": epoch + 1, "training_loss": loss_sum / seen}
+        if train_evaluation_loader is not None:
+            record["train_evaluation"] = _evaluate(model, train_evaluation_loader, device, torch)
         if "validation" in loaders:
             record["validation"] = _evaluate(model, loaders["validation"], device, torch)
         history.append(record)
-    experiment = {"config": asdict(config), "resolved_device": device,
-                  "injected_components": components_supplied,
-                  "model_class": type(model).__name__, "tokenizer_class": type(tokenizer).__name__,
-                  "text_column": text_column,
-                  "label_column": label_column, "label_encoding": {"-1": 0, "0": 1, "1": 2},
-                  "history": history, "splits": {}}
-    for name, path in paths.items():
-        experiment["splits"][name] = {"file": path.name,
-            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "n": len(splits[name][0]),
-            "class_support": [splits[name][1].count(i) for i in range(3)]}
+        persist()
+        print(json.dumps({"epoch_completed": epoch + 1, "training_loss": record["training_loss"],
+            "validation_loss": record.get("validation", {}).get("loss"),
+            "validation_macro_f1": record.get("validation", {}).get("macro_f1")}), flush=True)
     if "test" in loaders:
         experiment["test"] = _evaluate(model, loaders["test"], device, torch)
     experiment["package_versions"] = {}
@@ -179,8 +227,8 @@ def train_bert(train_csv, output, text_column, label_column, *, validation_csv=N
             experiment["package_versions"][name] = metadata.version(name)
         except metadata.PackageNotFoundError:
             experiment["package_versions"][name] = None
-    output.mkdir(parents=True, exist_ok=True)
-    model.save_pretrained(output)
+    model.save_pretrained(output, safe_serialization=True) if not components_supplied else model.save_pretrained(output)
     tokenizer.save_pretrained(output)
-    (output / "experiment.json").write_text(json.dumps(experiment, indent=2) + "\n", encoding="utf-8")
+    experiment["status"] = "completed"
+    persist()
     return experiment
