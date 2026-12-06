@@ -15,6 +15,7 @@ analysis = ["scipy==1.11.2", "statsmodels==0.14.1"]
 collection = ["beautifulsoup4>=4.11,<5"]
 classify = ["openai>=1,<3"]
 training = ["torch==2.0.1", "transformers==4.32.1"]
+plotting = ["matplotlib==3.7.2"]
 
 [project.scripts]
 news-thesis = "news_thesis.__main__:main"

@@ -1,0 +1,20 @@
+{
+  "source_notebook": "german BERT prediction and finetuning.ipynb",
+  "source_sha256": "f777100cfa96d963071b8b615efc38fe7c053efb4f2320423948f8502c5ae942",
+  "source_cell_index_zero_based": 15,
+  "source_execution_count": 13,
+  "loss_definition_cell_index_zero_based": 13,
+  "source_cell_sha256": "7231c45b82f01b3dcc853c408eab7e9e7f6205f32e39a04f22c882e1b566f074",
+  "log_sha256": "0f6a3b05395d40239da4b82f263d41c05599fc9a54fa012d56a13b0d0f75e48b",
+  "figure_status": "New rendering reconstructed from original saved numerical output; not an original saved figure or a new training run.",
+  "metric_definition": "Unweighted arithmetic mean of minibatch mean CrossEntropyLoss values for each epoch; the final batch can be smaller.",
+  "model": "bert-base-german-cased, three sentiment classes",
+  "optimizer_and_schedule": "AdamW with OneCycleLR, as defined in source cell 13.",
+  "exact_selected_hyperparameters": null,
+  "hyperparameter_caveat": "The fit references best_params. The grid-search cell has no execution count and the selected parameter values are not retained in this notebook.",
+  "validation_history_available": false,
+  "validation_caveat": "The final fit omits validation arguments. No per-epoch validation/test trajectory is available for this run.",
+  "final_reported_test_accuracy_percent": 77.4,
+  "interpretation": "A single optimization trace. Decreasing training loss does not establish generalization, optimal stopping, or uncertainty across seeds.",
+  "relation_to_refactored_trainer": "This historical five-epoch scheduled run is separate from the refactored three-epoch baseline; its scores are not claimed to be reproduced by the baseline."
+}

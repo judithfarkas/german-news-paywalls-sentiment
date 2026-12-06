@@ -18,4 +18,8 @@ For BERT training, install `pip install -e '.[training]'` and run `news-thesis t
 
 Private article data and model weights are not bundled. Historical HTML selectors are retained for saved pages.
 
+![Historical German BERT training loss](figures/bert_headline_training_loss.png)
+
+*Five-epoch training loss reconstructed from original saved logs; no validation curve was recorded. [Data and provenance](experiments/bert_headline_training/provenance.json). Replot with `python scripts/plot_training_loss.py` after installing `.[plotting]`.*
+
 Code: MIT. The thesis and third-party newspaper content are excluded from the code license.

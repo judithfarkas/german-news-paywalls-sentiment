@@ -12,6 +12,7 @@ jobs:
           python-version: '3.11'
           cache: pip
           cache-dependency-path: pyproject.toml
-      - run: python -m pip install -e '.[analysis,collection]'
+      - run: python -m pip install -e '.[analysis,collection,plotting]'
       - run: python -m unittest discover -s tests -v
       - run: news-thesis evaluate --output /tmp/evaluation.json
+      - run: python scripts/plot_training_loss.py
