@@ -17,3 +17,4 @@ jobs:
       - run: news-thesis evaluate --output /tmp/evaluation.json
       - run: python scripts/plot_training_loss.py
       - run: python scripts/plot_rerun_curves.py
+      - run: python scripts/plot_findings.py

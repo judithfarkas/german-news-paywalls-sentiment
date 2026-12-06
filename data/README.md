@@ -20,4 +20,6 @@ Labels: −1 negative, 0 neutral, 1 positive. `Plus` = 1 marks the publisher's p
 
 Text-free tables from the sentiment sample and the model-validation counts (confusion matrices: reference rows, prediction columns, ordered negative, neutral, positive). Rebuild with `news-thesis analyze --input data/release/sample_labels.csv.gz`.
 
+Thesis Table 3 prints macro precision 0.63/0.68 and recall 0.65/0.73 for fine-tuned GPT (headlines/abstracts); its archived predictions give 0.81/0.82 and 0.69/0.76. Accuracy and F1 match, as do all four scores for GerVADER and German BERT. `tests/test_thesis_numbers.py` checks the printed numbers that the public data can reproduce.
+
 Raw article files, saved HTML, training examples and API results belong in the git-ignored `private/` folder; `news-thesis release --help` shows how the release is rebuilt from them.
