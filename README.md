@@ -4,17 +4,18 @@ Research code for the joint master's thesis by **Anna Dustdar and Judith Farkas*
 
 **[Read the master's thesis](thesis/master-thesis.pdf)**
 
-The Python package consolidates archive parsing, data cleaning, descriptive analysis, regression, and sentiment evaluation. Duplicate notebooks, obsolete experiments, private credentials, and the old Git history are omitted.
+The package consolidates archive parsing, cleaning, descriptive analysis, regression, German BERT fine-tuning, and sentiment evaluation from the original research notebooks.
 
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
 pip install -e '.[analysis,collection]'
-news-thesis figures
 news-thesis evaluate
 python -m unittest discover -s tests -v
 ```
 
-Use `news-thesis --help` and each subcommand's `--help` for private CSV inputs. The included aggregates reproduce selected figures; full scraping, manual corrections, model training, and private article data are not bundled. Historical HTML selectors are retained for saved pages; current website compatibility is unverified.
+For BERT training, install `pip install -e '.[training]'` and run `news-thesis train-bert --help`. The trainer retains the historical baseline settings; explicit split checks, seeding, and run metadata are refactoring additions. Archived model scores describe historical evaluations.
+
+Private article data and model weights are not bundled. Historical HTML selectors are retained for saved pages.
 
 Code: MIT. The thesis and third-party newspaper content are excluded from the code license.

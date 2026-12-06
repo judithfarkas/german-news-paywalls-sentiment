@@ -50,7 +50,7 @@ def publication_counts(frame, frequency="month"):
 
 
 def build_tables(frame):
-    """Build the shared inputs for formal-characteristic and sentiment figures."""
+    """Build aggregate tables for formal-characteristic and sentiment analyses."""
     tables = {
         "outlet_summary": summarize_articles(frame),
         "pooled_summary": summarize_articles(frame, ("Plus",)),

@@ -18,9 +18,6 @@ def main():
     analyze = commands.add_parser("analyze", help="Build aggregate tables from a private classified article CSV")
     analyze.add_argument("--input", type=Path, required=True)
     analyze.add_argument("--output", type=Path, default=Path("data/aggregated"))
-    figures = commands.add_parser("figures", help="Recreate figures from the included text-free aggregate tables")
-    figures.add_argument("--data", type=Path, default=Path("data/aggregated"))
-    figures.add_argument("--output", type=Path, default=Path("figures"))
     clean = commands.add_parser("clean", help="Merge and clean selected raw publisher CSV files")
     clean.add_argument("--input", type=Path, nargs="+", required=True)
     clean.add_argument("--output", type=Path, required=True)
@@ -55,6 +52,21 @@ def main():
     training.add_argument("--output", type=Path, required=True)
     training.add_argument("--text-column", required=True)
     training.add_argument("--label-column", required=True)
+    bert = commands.add_parser("train-bert", help="Fine-tune the historical German BERT baseline on explicit private data splits")
+    bert.add_argument("--train", type=Path, required=True)
+    bert.add_argument("--validation", type=Path)
+    bert.add_argument("--test", type=Path)
+    bert.add_argument("--output", type=Path, required=True)
+    bert.add_argument("--text-column", required=True)
+    bert.add_argument("--label-column", required=True)
+    bert.add_argument("--model", default="bert-base-german-cased")
+    bert.add_argument("--epochs", type=int, default=3)
+    bert.add_argument("--batch-size", type=int, default=8)
+    bert.add_argument("--learning-rate", type=float, default=4e-5)
+    bert.add_argument("--max-length", type=int, default=512)
+    bert.add_argument("--seed", type=int, default=42)
+    bert.add_argument("--device", default="auto")
+    bert.add_argument("--allow-download", action="store_true", help="Allow fetching an uncached pretrained model and tokenizer")
     classify = commands.add_parser("classify", help="Call your own accessible GPT model; requires OPENAI_API_KEY and may incur costs")
     classify.add_argument("--input", type=Path, required=True)
     classify.add_argument("--output", type=Path, required=True)
@@ -65,10 +77,6 @@ def main():
         from .dataset import export_analysis
         result = export_analysis(args.input, args.output)
         print("Aggregated {:,} articles into {}".format(result["sample_articles"], args.output))
-    elif args.command == "figures":
-        from .plots import build_figures
-        build_figures(args.data, args.output)
-        print("Wrote six figures and model_metrics.csv to " + str(args.output))
     elif args.command == "clean":
         from .cleaning import clean_articles, combine_csvs
         if args.output.resolve() in {p.resolve() for p in args.input}:
@@ -118,6 +126,14 @@ def main():
             parser.error("Training output must not overwrite its input.")
         count = write_training_jsonl(pd.read_csv(args.input), args.output, args.text_column, args.label_column)
         print("Prepared {} local examples; no data uploaded.".format(count))
+    elif args.command == "train-bert":
+        from .training import TrainingConfig, train_bert
+        config = TrainingConfig(model_name=args.model, epochs=args.epochs, batch_size=args.batch_size,
+                                learning_rate=args.learning_rate, max_length=args.max_length,
+                                seed=args.seed, device=args.device,
+                                local_files_only=not args.allow_download)
+        train_bert(args.train, args.output, args.text_column, args.label_column,
+                   validation_csv=args.validation, test_csv=args.test, config=config)
     elif args.command == "classify":
         from openai import OpenAI
         from .sentiment import classify_csv, make_openai_predictor
