@@ -1,0 +1,343 @@
+{
+  "outputs": {
+    "corpus_links.csv.gz": {
+      "rows": 673233,
+      "sha256": "1de793ece0d6d7620801426110dc430a86fc91f45b88b03ce5f4ff4a530c9407"
+    },
+    "sample_labels.csv.gz": {
+      "rows": 102161,
+      "sha256": "a547dd66fe66320b90164ff63dd2396bfa88bd4797bb8b7724ee4e5f9ec2ffa7"
+    },
+    "gold_labels.csv": {
+      "rows": 1785,
+      "sha256": "fa56024261cafd647235ff2e6e7d616b7f4ac503cb07b31cf0a3004b69004182"
+    }
+  },
+  "inputs": {
+    "sample": {
+      "file": "sentiment_final_all.csv",
+      "sha256": "173bd6a5a1d191bc38d2296f8291682c6fefe1b6b4b28b10e33ba398dbe115c1"
+    },
+    "gold": {
+      "file": "final_sentiment_testset.csv",
+      "sha256": "68488ac13dacd8fb243b7e4c4843fbe6346290ee7b42fe6d997b390a7661cdf6"
+    },
+    "split_manifest_sha256": "3ffbd3940f354ca4dfb6790f1ebec0a18b0dc70a4de2a04602e9a0968dd408a8",
+    "cleaned": [
+      {
+        "file": "Bild_main_df.csv",
+        "sha256": "f2d175223795d4b1fbeab0d122d5f4e6bcee54ca5df0cc8f700288e8906d130c"
+      },
+      {
+        "file": "Spiegel_main_df.csv",
+        "sha256": "ed70d3ff09bedbd5d7440471b1c9181fa852da4ade929388c662e86681d8b97c"
+      },
+      {
+        "file": "Welt_main_df.csv",
+        "sha256": "dfd1e4fa880c790012e87c166b86538b77ff52a4b31412d69062fc80dc86ab23"
+      }
+    ],
+    "raw": [
+      {
+        "file": "Politik_2019_01_01.csv",
+        "sha256": "cb65ff99f8061285ae7cc05a2512bb6d96d61a6706f3720645755542cb6fac18"
+      },
+      {
+        "file": "Politik_2019_02_04.csv",
+        "sha256": "220b4e2cc2502a7ba5d62be79aeba71894284e220cc68bc0981e906b2f241853"
+      },
+      {
+        "file": "panorama_2019_01_04.csv",
+        "sha256": "9d432abe58029647711e166392cb7b34dc5a84b74c92c835007551982802b919"
+      },
+      {
+        "file": "panorama_2019_05_10.csv",
+        "sha256": "f90d1807482e1e7008614a6318c5eaf13bdca50d59887fc3304c93ad1a0129bb"
+      },
+      {
+        "file": "panorama_2019_11_12.csv",
+        "sha256": "f3fe4c0a29a334d3015e2bc30d781b8d1bd149b16be0e7efd7b82b36ac6849a7"
+      },
+      {
+        "file": "panorama_2020_01_02.csv",
+        "sha256": "1e0d3a855aab2f26124a069d8cc932461ba8b7b1ba4caa38a8b19d8381f47952"
+      },
+      {
+        "file": "panorama_2020_03_03.csv",
+        "sha256": "1bb64294799438d04b5b737925b92748470bd0f7e8a788700eb7552fbc377e7c"
+      },
+      {
+        "file": "panorama_2020_04_07.csv",
+        "sha256": "a1bf0c623f3d4b8ff6e5382259c232928bb788a5e7f1ad1e2b4c71867a58a5b7"
+      },
+      {
+        "file": "panorama_2020_08_09.csv",
+        "sha256": "34c704905123b028e86819bc7a4345ffe21733dc1a796591906df116cc1ffa76"
+      },
+      {
+        "file": "panorama_2020_10_10.csv",
+        "sha256": "1e3beb11231986e1ddd9fc2b81cd04dea3bc27243aec44969a2ac05d77d506d2"
+      },
+      {
+        "file": "panorama_2020_11_12.csv",
+        "sha256": "86e8f2ce645bf75e90c2d54beb223ae571eadaf9c4863ddc676c38e2ae3164fc"
+      },
+      {
+        "file": "panorama_2021_01_03.csv",
+        "sha256": "db594e7574f3cf31b6dae8a35687c8c05842505ff334dad8a123e01696a97a6e"
+      },
+      {
+        "file": "panorama_2021_04_06.csv",
+        "sha256": "ddc918d155bb3c9558b245484238fd8e8dce72ff9e0368c687704fe2666e686a"
+      },
+      {
+        "file": "panorama_2021_07_09.csv",
+        "sha256": "a1be67d99e7ffdd900a1185e327d58f36ef7e5602549c83ea9f9577e23a61942"
+      },
+      {
+        "file": "panorama_2021_10_12.csv",
+        "sha256": "559d7cff6de0e50cb00b7a761c8bcae5914621e8f086a66e6527a7df50f9a7b6"
+      },
+      {
+        "file": "panorama_2022_01_03.csv",
+        "sha256": "1288cba29cbf664bd15dc07040db882075ca3b2698daa6c2213638ca05d205cc"
+      },
+      {
+        "file": "panorama_2022_04_06.csv",
+        "sha256": "1ea53728d6f2713c6359ecdb2bd63c536763a2a39692d7acd512f499f519edbf"
+      },
+      {
+        "file": "panorama_2022_07_08.csv",
+        "sha256": "2715c7722c9cad6e0f5575967fecf03ce36030e86b41123f7e4b5c924cd886ae"
+      },
+      {
+        "file": "panorama_2022_09_10.csv",
+        "sha256": "6b185ca66c78c3e95be0fa72d739eb633b687e1cb0ad902ebfafce683d9c3135"
+      },
+      {
+        "file": "panorama_2022_11_12.csv",
+        "sha256": "43a8124e1d9d36642ddb0f20b355d429bedf45bf4e5bf998346a1a6b1091a5a0"
+      },
+      {
+        "file": "politik_2019_05_08.csv",
+        "sha256": "b3b2d19f50cddc6dcbdf6edbf219723cc5d88cd68b9b996625030596d15fd145"
+      },
+      {
+        "file": "politik_2019_09_10.csv",
+        "sha256": "7c0c9c34066879aaa0f67f21e52726cd2ed2a12ecdbff2fed7c588687bd2f0cd"
+      },
+      {
+        "file": "politik_2019_11_12.csv",
+        "sha256": "deda5031b937872e5216c12936b2bb71e5aae84a785991050917e64fa87b243c"
+      },
+      {
+        "file": "politik_2020_01_02.csv",
+        "sha256": "cd2a1fc027e45b3dd1ed030d0b53f403e77a83134ad45b82bc51c66520662ecf"
+      },
+      {
+        "file": "politik_2020_03_05.csv",
+        "sha256": "2983ff6428319a6a3150d07337a001cb5eb2eac1ff58b14bf3105ce3d53def9d"
+      },
+      {
+        "file": "politik_2020_06_08.csv",
+        "sha256": "06640f31f657813dd1c18eb6541060836a36d3c8bfc0b4c06723439ed867e6f1"
+      },
+      {
+        "file": "politik_2020_09_10.csv",
+        "sha256": "74002bf486df1969b7708d80b5efa05d94cdbd965f51c59bf4f3b0841edb351e"
+      },
+      {
+        "file": "politik_2020_11_12.csv",
+        "sha256": "8bc9a8aff78c8977d909af82274b0686cd158603efd54e34b19169efa41043fc"
+      },
+      {
+        "file": "politik_2021_01_01.csv",
+        "sha256": "5693f8d85c72b24b095e4c25ab2d1681ba700244ea6226866397d3293486e59c"
+      },
+      {
+        "file": "politik_2021_02_04.csv",
+        "sha256": "ead3cf402aa3ab97970b9b66bc8988617e7120ec318d8b66457c9d555779c3fa"
+      },
+      {
+        "file": "politik_2021_05_06.csv",
+        "sha256": "adaf76f22aa93fa1c9d0d6af62606a77bfa6d09cbceff26a4e0e5c5ee7f3a0f5"
+      },
+      {
+        "file": "politik_2021_07_09.csv",
+        "sha256": "285e20b56b04205bd0cea789dc75894674dff31392d8cbbc7e0485167554fbca"
+      },
+      {
+        "file": "politik_2021_10_12.csv",
+        "sha256": "346a14b4fecd9e9555c7b2f9b1e2a30dd4569f9dafada3959f311c8ab75afacc"
+      },
+      {
+        "file": "politik_2022_01_03.csv",
+        "sha256": "e6520fd9530ee7149c0db316df930b268f1576e588640274c08b3faa6772891b"
+      },
+      {
+        "file": "politik_2022_04_05.csv",
+        "sha256": "f69cc1c444f4c7ae19a51ed10e7a8990a43d6b76fcb0b11964f9973dd4e58d6b"
+      },
+      {
+        "file": "politik_2022_06_07.csv",
+        "sha256": "a37f82961e471967ce16231bad23d01f8028812c4edd0a5a107fc358751dcb92"
+      },
+      {
+        "file": "politik_2022_08_09.csv",
+        "sha256": "f69cc1c444f4c7ae19a51ed10e7a8990a43d6b76fcb0b11964f9973dd4e58d6b"
+      },
+      {
+        "file": "politik_2022_10_10.csv",
+        "sha256": "4f782355bbd36ff7399509edeaef3ec3c5f3083a93782606083ee8a905bdd225"
+      },
+      {
+        "file": "politik_2022_11_11.csv",
+        "sha256": "6d1087304e196ce6833c39eda4a0488e4c63d4c70710d0977ad7f312d5efe894"
+      },
+      {
+        "file": "politik_2022_12_12.csv",
+        "sha256": "604b06079e740236427311986234880b60c2a1d100a49073ec0ae5be8987615d"
+      },
+      {
+        "file": "süddeutsche_df_politik_2022_08_08.csv",
+        "sha256": "d00c69bea6b2fd86b0bfc50dcd7ea9f2530d9c11eda7c6ec8dc29efa2d41a6bd"
+      },
+      {
+        "file": "süddeutsche_df_politik_2022_09_09.csv",
+        "sha256": "ae486f6c81310e89e238d9b7e5ecc1205791de30bbca182ab70452680610f7b5"
+      },
+      {
+        "file": "wirtschaft_2019_01_02.csv",
+        "sha256": "994bbb59152a3009827faa28a90e9cb1af3343aa94a4a2e16d663600be2015d8"
+      },
+      {
+        "file": "wirtschaft_2019_03_03.csv",
+        "sha256": "1ca71046f2deaa386b2d0efde06fd2e6b837b9007bcc14cdb158fbf61293eb47"
+      },
+      {
+        "file": "wirtschaft_2019_04_05.csv",
+        "sha256": "631e7968d0c295fc492329e669c01b9226bc30ed424f9b88c4423d85d36ca267"
+      },
+      {
+        "file": "wirtschaft_2019_06_07.csv",
+        "sha256": "02ca4334fe8b34140b7c6ec1d342279baeb676ee8f755697ab062b5d2621f0c7"
+      },
+      {
+        "file": "wirtschaft_2019_08_09.csv",
+        "sha256": "e89b7a9d8f6bb4d2344dbb8d9e0e10e504c6bf36ec6451fc6efd4f399d021f3e"
+      },
+      {
+        "file": "wirtschaft_2019_10_12.csv",
+        "sha256": "92cf3083772c0a2e2e7fd9614e4e7ba51dc9186c37e474df178aad01472584b3"
+      },
+      {
+        "file": "wirtschaft_2020_01_03.csv",
+        "sha256": "a971be8bc3556ef474798121f68759081efab9d5f3da4b44925829349b0aae97"
+      },
+      {
+        "file": "wirtschaft_2020_04_05.csv",
+        "sha256": "fd5197bc8d39505996f175799a14770f9c62102011d756071f689cb8f3559a7d"
+      },
+      {
+        "file": "wirtschaft_2020_06_06.csv",
+        "sha256": "ae46466889c49fdedbdd3c21ff1930bf907db2578fd3c0489330a08802715233"
+      },
+      {
+        "file": "wirtschaft_2020_07_09.csv",
+        "sha256": "40e9a2acb52f77bf02404f0ba8c3faeab9b5ab0551b78be1d7f98c62c559244c"
+      },
+      {
+        "file": "wirtschaft_2020_10_12.csv",
+        "sha256": "4ffc1b6a305ead9fc0420d277a732fc0942e6f6b3e7225ea9a661b6827d65e58"
+      },
+      {
+        "file": "wirtschaft_2021_01_02.csv",
+        "sha256": "06ed7464551e1dfcb377e66571639d971e06c61536167444d274818fe15a937a"
+      },
+      {
+        "file": "wirtschaft_2021_03_04.csv",
+        "sha256": "633a52a955dfd34c168c795651aff5ded8afcc23a9f73b1d1da01d6338ff0e93"
+      },
+      {
+        "file": "wirtschaft_2021_05_07.csv",
+        "sha256": "22205b5e449ca788f446331e0c3e455fc9fe0cccd2ec5957066df06c52caa0a3"
+      },
+      {
+        "file": "wirtschaft_2021_08_10.csv",
+        "sha256": "9bd887e949bf26b46ff5fe6fbc0dff1bb479e456d2eec1eeb9e336edb3aa5e9c"
+      },
+      {
+        "file": "wirtschaft_2021_11_12.csv",
+        "sha256": "b717f9363aaac0cb8970516af08f4c6a3b74da1fa1885ae67418a26d802a35ee"
+      },
+      {
+        "file": "wirtschaft_2022_01_02.csv",
+        "sha256": "f7513153db2ecac965a94a9ff0171aaf3b51f2c9d313e5725e99fa6460cf5143"
+      },
+      {
+        "file": "wirtschaft_2022_03_05.csv",
+        "sha256": "153b5136260fba8e977c21168d386279ef309c052ffbe1b78516555d1fc2b948"
+      },
+      {
+        "file": "wirtschaft_2022_06_08.csv",
+        "sha256": "95cadf2d179c8141caf1ce152ab06067a280ee30bac1cc9536d61e77292f78e8"
+      },
+      {
+        "file": "wirtschaft_2022_09_10.csv",
+        "sha256": "d8b0fe20bc8aa71a86a2ed48dd96334c81dcfeedde31827054b54a11aca9e969"
+      },
+      {
+        "file": "wirtschaft_2022_11_12.csv",
+        "sha256": "46f08ad6689797536c9e7122ec89868c40d59b154058e460d51be827c0116500"
+      }
+    ]
+  },
+  "corpus_links_by_outlet_and_stage": {
+    "Bild cleaned": 118794,
+    "SZ raw": 422767,
+    "Spiegel cleaned": 67217,
+    "Welt cleaned": 64455
+  },
+  "raw_duplicate_links_dropped": 5456,
+  "sample_links_in_corpus": 102161,
+  "gold_links_in_sample": 124,
+  "bert_split_counts": {
+    "test": 447,
+    "train": 1070,
+    "validation": 268
+  },
+  "columns": {
+    "corpus_links.csv.gz": [
+      "Link",
+      "News Website",
+      "DateTime",
+      "Section",
+      "Plus",
+      "Body Words",
+      "Stage",
+      "In Sample"
+    ],
+    "sample_labels.csv.gz": [
+      "Link",
+      "News Website",
+      "DateTime",
+      "Section",
+      "Plus",
+      "News Agency",
+      "Body Words",
+      "Headline Sentiment",
+      "Abstract Sentiment"
+    ],
+    "gold_labels.csv": [
+      "Link",
+      "News Website",
+      "Headline Score",
+      "Abstract Score",
+      "BERT Split"
+    ]
+  },
+  "text_note": "No headlines, abstracts, article text, theme tags, or author/source strings. URL slugs contain words chosen by the publishers.",
+  "stage_note": "cleaned = rows of the cleaned outlet datasets passed as --cleaned. raw = deduplicated collected links for outlets whose cleaned list was not preserved; not the study corpus.",
+  "label_note": "Polarity labels: -1 negative, 0 neutral, 1 positive. Sample labels are historical machine labels; gold labels are the joint human consensus.",
+  "access_note": "Plus=1 is the publisher marker. Links may have changed or become unavailable since collection."
+}

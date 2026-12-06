@@ -18,6 +18,14 @@ def main():
     analyze = commands.add_parser("analyze", help="Build aggregate tables from a private classified article CSV")
     analyze.add_argument("--input", type=Path, required=True)
     analyze.add_argument("--output", type=Path, default=Path("data/aggregated"))
+    release = commands.add_parser("release", help="Write text-free link and label tables for publication")
+    release.add_argument("--sample", type=Path, required=True, help="Private classified sample CSV")
+    release.add_argument("--gold", type=Path, required=True, help="Joint human-coded consensus CSV")
+    release.add_argument("--splits", type=Path, required=True, help="Directory written by prepare-splits")
+    release.add_argument("--cleaned", type=Path, nargs="+", required=True, help="Final per-outlet dataset CSVs")
+    release.add_argument("--raw", type=Path, nargs="*", default=[],
+                         help="Raw per-outlet CSVs for outlets whose final list was not preserved")
+    release.add_argument("--output", type=Path, default=Path("data/release"))
     clean = commands.add_parser("clean", help="Merge and clean selected raw publisher CSV files")
     clean.add_argument("--input", type=Path, nargs="+", required=True)
     clean.add_argument("--output", type=Path, required=True)
@@ -87,6 +95,12 @@ def main():
         from .dataset import export_analysis
         result = export_analysis(args.input, args.output)
         print("Aggregated {:,} articles into {}".format(result["sample_articles"], args.output))
+    elif args.command == "release":
+        from .release import export_release
+        result = export_release(args.sample, args.gold, args.splits, args.cleaned, args.raw, args.output)
+        print("Wrote {:,} corpus links, {:,} sample rows and {:,} gold rows to {}".format(
+            *(result["outputs"][name]["rows"] for name in
+              ["corpus_links.csv.gz", "sample_labels.csv.gz", "gold_labels.csv"]), args.output))
     elif args.command == "clean":
         from .cleaning import clean_articles, combine_csvs
         if args.output.resolve() in {p.resolve() for p in args.input}:

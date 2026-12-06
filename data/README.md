@@ -1,7 +1,23 @@
 # Data
 
-`aggregated/` contains text-free group statistics from the historical 102,161-article sentiment sample and archived model-evaluation counts. The full thesis corpus contained 661,450 articles (2019-2022); the constructed sample deliberately downsamples SZ agency content.
+No article text is published. URL slugs contain the publishers' wording; links may have changed since collection.
 
-`plus=1` is the publisher premium marker; Standard (`plus=0`) may include metered access. Non-neutral means negative or positive, not emotional intensity. Agency flags are entirely missing for Bild and remain unknown.
+## `release/`
 
-Keep raw article CSVs, saved HTML, training examples, and API results in the ignored `private/` directory. To rebuild tables: `news-thesis analyze --input data/private/sentiment_final_all.csv`. Model matrices are reference rows / prediction columns, ordered Negative, Neutral, Positive; test sets were reused during historical development.
+Article links and labels for re-downloading the articles. `manifest.json` lists row counts and SHA-256 checksums of all inputs and outputs.
+
+| File | Rows | Columns |
+|---|---|---|
+| `sample_labels.csv.gz` | 102,161 | Sentiment sample (thesis Table 4): link, outlet, timestamp, section, Plus, agency flag, word count, fine-tuned GPT labels for headline and abstract |
+| `gold_labels.csv` | 1,785 | Human-coded consensus labels with the BERT split (1,070 train / 268 validation / 447 test) |
+| `corpus_links.csv.gz` | 673,233 | All collected links: outlet, timestamp, section, Plus, word count, `Stage`, `In Sample` |
+
+Labels: −1 negative, 0 neutral, 1 positive. `Plus` = 1 marks the publisher's premium label; `Plus` = 0 may still be metered. Agency flags are unknown for Bild.
+
+`Stage=cleaned` rows are the cleaned outlet datasets: Spiegel matches thesis Table 1 exactly; Bild and Welt contain 4 and 5 more articles. The cleaned SZ list (410,993 articles) was not preserved, so SZ rows are the 422,767 raw links it was cleaned from (`Stage=raw`; 461 without a date).
+
+## `aggregated/`
+
+Text-free tables from the sentiment sample and the model-validation counts (confusion matrices: reference rows, prediction columns, ordered negative, neutral, positive). Rebuild with `news-thesis analyze --input data/release/sample_labels.csv.gz`.
+
+Raw article files, saved HTML, training examples and API results belong in the git-ignored `private/` folder; `news-thesis release --help` shows how the release is rebuilt from them.
